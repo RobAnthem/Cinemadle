@@ -331,7 +331,7 @@
 
         /* ── Share button ── */
         #shareBtn {
-            display: inline-flex; align-items: center; gap: 6px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
             background: var(--surface); border: 1.5px solid var(--border);
             color: var(--text-secondary); padding: 10px 20px;
             border-radius: 0.875rem; font-size: 0.85rem; font-weight: 800;
@@ -575,6 +575,351 @@
             transition: background 0.15s, color 0.15s;
         }
         #btnChangeDiff:hover { background: var(--surface-hover); color: var(--text-primary); }
+
+        /* ═════════════════════════════════════════════
+           THEATRE THEME (step 1) + MOBILE (step 2)
+           ═════════════════════════════════════════════ */
+        :root {
+            --bg-base:      #0b0607;
+            --bg-mid:       #2a0d10;
+            --border:       rgba(255,226,190,0.09);
+            --modal-bg:     rgba(8,3,4,0.9);
+            --modal-solid:  #0b0607;
+            --gold:         #d4a537;
+            --gold-bright:  #f5c84c;
+            --red-deep:     #5c1013;
+            --red:          #b91c1c;
+            --curtain:      rgba(127,29,29,0.42);
+            --curtain-fold: rgba(0,0,0,0.22);
+            --grain-opacity: 0.07;
+            --ticket-bg:    linear-gradient(180deg, rgba(255,240,215,0.045), rgba(255,240,215,0.02));
+            --ticket-border: rgba(212,165,55,0.2);
+            --shade-mid:    rgba(11,6,7,0.5);
+            --shade-edge:   rgba(11,6,7,0.88);
+        }
+        [data-theme="light"] {
+            --bg-base:      #f6efe2;
+            --bg-mid:       #ecdcc0;
+            --border:       rgba(90,40,10,0.11);
+            --modal-bg:     rgba(240,230,212,0.94);
+            --modal-solid:  #efe5d3;
+            --curtain:      rgba(185,28,28,0.16);
+            --curtain-fold: rgba(120,20,20,0.06);
+            --grain-opacity: 0.045;
+            --ticket-bg:    linear-gradient(180deg, #fffaf0, #fbf3e3);
+            --ticket-border: rgba(150,100,30,0.25);
+            --shade-mid:    rgba(250,244,233,0.5);
+            --shade-edge:   rgba(250,244,233,0.9);
+        }
+
+        /* Curtains at the screen edges */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 0;
+            background:
+                linear-gradient(90deg, var(--curtain), transparent 9%, transparent 91%, var(--curtain)),
+                repeating-linear-gradient(90deg, var(--curtain-fold) 0 9px, transparent 9px 22px);
+            -webkit-mask: linear-gradient(90deg, #000, transparent 11%, transparent 89%, #000);
+                    mask: linear-gradient(90deg, #000, transparent 11%, transparent 89%, #000);
+        }
+        /* Film grain */
+        body::after {
+            content: '';
+            position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            pointer-events: none; z-index: 9990;
+            opacity: var(--grain-opacity);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            animation: grainShift 0.9s steps(5) infinite;
+        }
+        @keyframes grainShift {
+            0%   { transform: translate(0,0); }
+            20%  { transform: translate(-3%,2%); }
+            40%  { transform: translate(2%,-4%); }
+            60%  { transform: translate(-4%,-1%); }
+            80%  { transform: translate(3%,3%); }
+            100% { transform: translate(0,0); }
+        }
+        .stage { position: relative; z-index: 1; }
+
+        /* ── Marquee logo ── */
+        @property --sweep { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        .marquee {
+            position: relative;
+            display: inline-block;
+            padding: 1.55rem 2.7rem 1.45rem;
+            border-radius: 1.2rem;
+            background: radial-gradient(ellipse at 50% 0%, #4a1316, #1a0708 75%);
+            border: 2px solid #b8892c;
+            box-shadow:
+                0 0 0 4px #2a0b0c,
+                0 0 0 6px rgba(212,165,55,0.55),
+                0 20px 50px -14px rgba(185,28,28,0.6),
+                inset 0 0 34px rgba(0,0,0,0.65);
+        }
+        .marquee::before,
+        .marquee::after {
+            content: '';
+            position: absolute; inset: 3px;
+            border-radius: 1rem;
+            padding: 14px;
+            pointer-events: none;
+            -webkit-mask:
+                radial-gradient(circle, #000 2.6px, transparent 3.4px) 0 0 / 14px 14px round,
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: source-in, xor;
+                    mask:
+                radial-gradient(circle, #000 2.6px, transparent 3.4px) 0 0 / 14px 14px round,
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+                    mask-composite: intersect, exclude;
+        }
+        .marquee::before { background: #e9b949; opacity: 0.75; }
+        .marquee::after {
+            background: conic-gradient(from var(--sweep), transparent 0deg, #fffbe6 40deg, #ffe08a 70deg, transparent 110deg, transparent 180deg, #fffbe6 220deg, #ffe08a 250deg, transparent 290deg);
+            animation: marqueeSweep 3.2s linear infinite;
+        }
+        @keyframes marqueeSweep { to { --sweep: 360deg; } }
+        .marquee h1 { position: relative; filter: drop-shadow(0 2px 10px rgba(245,200,76,0.35)); }
+
+        /* Warm accents on existing pieces */
+        .diff-card:hover { border-color: rgba(212,165,55,0.55); box-shadow: 0 10px 30px -12px rgba(212,165,55,0.45); }
+        .section-label { color: var(--text-muted); }
+
+        /* ── Blurred poster behind the emoji board ── */
+        .board-card { isolation: isolate; }
+        .poster-reveal {
+            position: absolute; inset: -40px;
+            z-index: 0; pointer-events: none;
+            background: center 30% / cover no-repeat;
+            filter: blur(var(--poster-blur, 36px)) saturate(1.2);
+            opacity: var(--poster-opacity, 0);
+            transform: scale(1.06);
+            transition: filter 0.9s ease, opacity 0.9s ease;
+        }
+        .poster-reveal.no-anim { transition: none; }
+        .poster-shade {
+            position: absolute; inset: 0;
+            z-index: 0; pointer-events: none;
+            background: radial-gradient(ellipse 75% 70% at 50% 45%, var(--shade-mid), var(--shade-edge));
+        }
+        .board-card > :not(.poster-reveal):not(.poster-shade):not(.board-glow) { position: relative; z-index: 1; }
+        .poster-caption {
+            margin-top: 0.9rem;
+            font-size: 0.6rem; font-weight: 800;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* ── Ticket-stub guess rows ── */
+        .ticket {
+            --notch: 9px;
+            display: flex;
+            align-items: stretch;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--ticket-bg);
+            border: 1px solid var(--ticket-border);
+            border-radius: 0.95rem;
+            -webkit-mask:
+                radial-gradient(circle var(--notch) at left center, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--notch) at right center, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+                    mask:
+                radial-gradient(circle var(--notch) at left center, transparent 97%, #000 100%) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--notch) at right center, transparent 97%, #000 100%) right / 51% 100% no-repeat;
+        }
+        .ticket .feedback-grid { flex: 1; min-width: 0; }
+        .ticket-win { border-color: rgba(212,165,55,0.65); background: linear-gradient(180deg, rgba(245,200,76,0.12), rgba(245,200,76,0.04)); }
+        .ticket-stub {
+            flex: 0 0 2.25rem;
+            display: flex; align-items: center; justify-content: center;
+            border-right: 2px dashed var(--ticket-border);
+            padding-right: 0.3rem;
+        }
+        .stub-inner {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            display: flex; align-items: center; gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .stub-admit {
+            font-size: 0.5rem; font-weight: 900;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0.8;
+        }
+        .stub-num { font-size: 0.8rem; font-weight: 900; color: var(--text-secondary); }
+        .col-headers { padding-left: calc(3.25rem + 1px); padding-right: calc(0.5rem + 1px); }
+
+        /* ── Emoji tooltips: tap / keyboard ── */
+        .emoji-wrap[tabindex] { cursor: pointer; outline: none; }
+        .emoji-wrap.active .emoji-tip,
+        .emoji-wrap:focus-visible .emoji-tip { display: block; }
+        .emoji-wrap.active,
+        .emoji-wrap:focus-visible { background: var(--surface-hover); box-shadow: 0 0 0 1.5px rgba(212,165,55,0.5); }
+        @media (hover: none) {
+            .emoji-wrap:hover .emoji-tip { display: none; }
+            .emoji-wrap.active .emoji-tip { display: block; }
+        }
+
+        /* ── "Now Showing" end screen ── */
+        .ticket-modal {
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 1.25rem;
+            background: linear-gradient(180deg, #1f0b0d, #120607);
+            border: 1.5px solid rgba(212,165,55,0.5);
+            box-shadow: 0 30px 80px -20px rgba(0,0,0,0.8), 0 0 0 5px rgba(92,16,19,0.5);
+        }
+        [data-theme="light"] .ticket-modal {
+            background: linear-gradient(180deg, #fffaf0, #f8eedb);
+            border-color: rgba(150,100,30,0.4);
+            box-shadow: 0 30px 70px -24px rgba(80,40,10,0.45), 0 0 0 5px rgba(185,28,28,0.12);
+        }
+        .tm-head {
+            position: relative;
+            padding: 1.4rem 1.5rem 1.3rem;
+            text-align: center;
+            background:
+                radial-gradient(ellipse at 50% -20%, rgba(255,220,140,0.25), transparent 60%),
+                linear-gradient(135deg, #7f1d1d, #b91c1c 55%, #7f1d1d);
+            border-bottom: 2px solid #b8892c;
+        }
+        .tm-head.verdict-lose {
+            background:
+                radial-gradient(ellipse at 50% -20%, rgba(255,255,255,0.12), transparent 60%),
+                linear-gradient(135deg, #2b1416, #4a1d20 55%, #2b1416);
+        }
+        .tm-marquee {
+            display: inline-block;
+            font-size: 0.66rem; font-weight: 900;
+            letter-spacing: 0.35em; text-transform: uppercase;
+            color: #fde68a;
+            padding: 0.3rem 0.9rem;
+            border: 1px solid rgba(253,230,138,0.45);
+            border-radius: 99px;
+            margin-bottom: 0.7rem;
+        }
+        .modal-verdict {
+            font-size: 2.7rem; font-weight: 900; font-style: italic;
+            letter-spacing: -0.03em; line-height: 1;
+            color: #fde68a;
+            text-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 0 22px rgba(245,200,76,0.45);
+        }
+        .tm-head.verdict-lose .modal-verdict { color: #fecaca; text-shadow: 0 2px 0 rgba(0,0,0,0.35); }
+        .tm-body { padding: 1.5rem 1.5rem 1.1rem; display: flex; flex-direction: column; gap: 1.1rem; }
+        .tm-feature { display: flex; gap: 1.1rem; align-items: flex-start; text-align: left; }
+        .tm-poster {
+            width: 128px; flex: none;
+            aspect-ratio: 2 / 3; object-fit: cover;
+            border-radius: 0.6rem;
+            border: 2px solid rgba(212,165,55,0.55);
+            box-shadow: 0 14px 30px -10px rgba(0,0,0,0.7);
+        }
+        .tm-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.45rem; }
+        .tm-title { font-size: 1.65rem; font-weight: 900; line-height: 1.1; color: var(--text-primary); }
+        .tm-meta { font-size: 0.8rem; font-weight: 700; line-height: 1.55; color: var(--text-secondary); }
+        .tm-trailer { border-radius: 0.8rem; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--ticket-border); }
+        .tm-emojis { font-size: 1.9rem; min-height: 0; justify-content: center; }
+        .tm-perf {
+            position: relative; height: 24px;
+            background:
+                radial-gradient(circle at 0 50%, var(--modal-solid) 11px, transparent 12px),
+                radial-gradient(circle at 100% 50%, var(--modal-solid) 11px, transparent 12px);
+        }
+        .tm-perf::before {
+            content: ''; position: absolute; left: 20px; right: 20px; top: 50%;
+            border-top: 2px dashed rgba(212,165,55,0.4);
+        }
+        .tm-foot { padding: 0.9rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        .tm-stubline {
+            display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+            font-size: 0.68rem; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        #modalStub { color: var(--gold); }
+        #hintText:empty { display: none; }
+        #autocompleteResults { background: color-mix(in srgb, var(--bg-base) 94%, transparent); }
+
+        /* ═════════════════════════════════════════════
+           PHONES
+           ═════════════════════════════════════════════ */
+        @media (max-width: 640px) {
+            body { padding: 0.75rem !important; }
+            #themeToggle { top: 10px; right: 10px; width: 36px; height: 36px; }
+            .marquee { padding: 1.2rem 1.6rem 1.1rem; }
+            .marquee h1 { font-size: 2.9rem !important; }
+
+            #gameView .stat-card { padding: 0.6rem 0.8rem; min-width: 0; }
+            .stat-value { font-size: 1.7rem; }
+            #btnChangeDiff { width: 36px; }
+
+            #gameView .board-card { padding: 1.4rem 0.9rem; }
+            .emoji-box { font-size: 2.35rem; gap: 0.35rem; min-height: 5rem; }
+            .emoji-tip { white-space: normal; width: max-content; max-width: 46vw; text-align: center; }
+
+            /* Pinned search bar */
+            #gameView { padding-bottom: 5.5rem; }
+            #searchWrap {
+                position: fixed; left: 0; right: 0; bottom: 0;
+                z-index: 90;
+                padding: 0.65rem 0.75rem calc(0.65rem + env(safe-area-inset-bottom));
+                background: color-mix(in srgb, var(--bg-base) 88%, transparent);
+                backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+                border-top: 1px solid var(--ticket-border);
+            }
+            #movieInput { font-size: 1.05rem; padding: 0.85rem 1.1rem; }
+            #autocompleteResults {
+                top: auto; bottom: 100%;
+                left: 0.75rem; right: 0.75rem; width: auto;
+                margin: 0 0 0.5rem;
+                max-height: 52vh;
+            }
+
+            /* Guess rows become compact cards with chips */
+            .col-headers { display: none; }
+            .ticket { flex-direction: column; gap: 0.45rem; padding: 0.6rem 0.75rem 0.7rem; --notch: 8px; }
+            .ticket-stub { flex: none; border-right: none; border-bottom: 2px dashed var(--ticket-border); padding: 0 0 0.35rem; justify-content: stretch; }
+            .stub-inner { writing-mode: horizontal-tb; transform: none; width: 100%; justify-content: space-between; }
+            .feedback-grid { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+            .feedback-box {
+                flex: 1 1 auto;
+                flex-direction: row; gap: 0.35rem;
+                min-height: 0;
+                padding: 0.32rem 0.65rem;
+                border-radius: 99px;
+                max-width: 100%;
+            }
+            .feedback-box:first-child {
+                flex-basis: 100%;
+                justify-content: flex-start;
+                border-radius: 0.65rem;
+                padding: 0.5rem 0.7rem;
+            }
+            .feedback-box:first-child .box-label { display: none; }
+            .feedback-box:first-child .box-value { font-size: 0.95rem !important; white-space: normal; text-align: left; }
+            .box-label { margin: 0; font-size: 0.52rem; }
+            .box-value { width: auto; padding: 0; font-size: 0.74rem; }
+            .box-value-wrap { white-space: normal; text-align: left; font-size: 0.7rem; }
+            .box-dir { margin: 0; font-size: 0.75rem; }
+
+            /* End screen */
+            #gameOverModal { padding: 0.75rem !important; }
+            .modal-verdict { font-size: 2.1rem; }
+            .tm-body { padding: 1.2rem 1.1rem 1rem; }
+            .tm-foot { padding: 0.8rem 1.1rem 1.2rem; }
+            .tm-poster { width: 96px; }
+            .tm-title { font-size: 1.3rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -599,12 +944,14 @@
     </svg>
 </button>
 
-<div class="max-w-5xl mx-auto space-y-7">
+<div class="stage max-w-5xl mx-auto space-y-7">
 
     <!-- Header -->
     <header class="text-center pt-6 pb-2 space-y-2">
-        <h1 class="text-6xl md:text-7xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-b from-yellow-300 via-yellow-500 to-orange-600 leading-none pb-1">Cinemadle</h1>
-        <p class="section-label">The Ultimate Movie Guessing Challenge</p>
+        <div class="marquee">
+            <h1 class="text-6xl md:text-7xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-b from-yellow-200 via-yellow-400 to-amber-600 leading-none pb-1">Cinemadle</h1>
+        </div>
+        <p class="section-label pt-3">The Ultimate Movie Guessing Challenge</p>
     </header>
 
     <!-- ── Loading ── -->
@@ -651,17 +998,17 @@
         <!-- Top stat bar -->
         <div class="flex items-stretch gap-3">
             <div class="flex gap-3 flex-1">
-                <div class="glass-card px-5 py-4 flex flex-col justify-center min-w-[88px]">
+                <div class="glass-card stat-card px-5 py-4 flex flex-col justify-center min-w-[88px]">
                     <span class="stat-label">Guesses Left</span>
                     <span id="guessesLeft" class="stat-value" style="color:#eab308">10</span>
                 </div>
-                <div class="glass-card px-5 py-4 flex flex-col justify-center min-w-[88px]">
+                <div class="glass-card stat-card px-5 py-4 flex flex-col justify-center min-w-[88px]">
                     <span class="stat-label">Difficulty</span>
                     <span id="currentDiffName" class="text-sm font-black tracking-wider badge-easy">EASY</span>
                 </div>
             </div>
             <div class="flex gap-3 items-stretch">
-                <div class="glass-card px-5 py-4 flex flex-col items-end justify-center min-w-[88px]">
+                <div class="glass-card stat-card px-5 py-4 flex flex-col items-end justify-center min-w-[88px]">
                     <span class="stat-label">Win Streak</span>
                     <span id="streakCount" class="stat-value" style="color:#22c55e">0</span>
                 </div>
@@ -710,10 +1057,13 @@
         </div>
 
         <!-- Emoji board + hints -->
-        <div class="glass-card p-8 md:p-12 text-center relative overflow-hidden">
-            <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse 80% 50% at 50% 0%, rgba(234,179,8,0.06), transparent)"></div>
+        <div class="glass-card board-card p-8 md:p-12 text-center relative overflow-hidden">
+            <div id="posterReveal" class="poster-reveal" aria-hidden="true"></div>
+            <div class="poster-shade" aria-hidden="true"></div>
+            <div class="board-glow absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse 80% 50% at 50% 0%, rgba(234,179,8,0.06), transparent)"></div>
             <p class="section-label mb-4">Vibe Check</p>
             <div id="emojiDisplay" class="emoji-box"></div>
+            <p id="posterCaption" class="poster-caption">The poster behind sharpens with every guess</p>
 
             <div id="hintsContainer" class="hidden mt-8 pt-7 space-y-5" style="border-top:1px solid var(--border)">
                 <div id="hintText" class="text-base leading-relaxed italic text-left p-5 rounded-xl"
@@ -726,7 +1076,7 @@
         </div>
 
         <!-- Search input -->
-        <div class="relative">
+        <div id="searchWrap" class="relative">
             <input type="text" id="movieInput"
                 class="w-full rounded-2xl px-6 py-4 text-xl font-bold"
                 placeholder="Search for a movie…"
@@ -737,7 +1087,7 @@
         </div>
 
         <!-- Column headers -->
-        <div class="col-headers px-1" style="color:var(--text-muted)">
+        <div class="col-headers" style="color:var(--text-muted)">
             <div class="text-center text-[11px] font-black uppercase tracking-widest">Title</div>
             <div class="text-center text-[11px] font-black uppercase tracking-widest">Genre</div>
             <div class="text-center text-[11px] font-black uppercase tracking-widest">Year</div>
@@ -752,26 +1102,36 @@
     </div>
 </div>
 
-<!-- ── Game-over modal ── -->
+<!-- ── Game-over modal: "Now Showing" ticket ── -->
 <div id="gameOverModal" class="fixed inset-0 z-[100] flex items-center justify-center hidden p-6">
-    <div class="glass-card max-w-lg w-full p-9 text-center space-y-7 modal-animate custom-scrollbar" style="border-color:var(--border-strong);max-height:92vh;overflow-y:auto">
-        <h2 id="modalTitle" class="text-5xl font-black italic tracking-tighter">RESULT</h2>
-        <div class="space-y-3">
-            <p class="section-label">The Movie Was</p>
-            <p id="targetMovieTitle" class="text-3xl font-black leading-tight" style="color:var(--text-primary)"></p>
-            <div id="modalTrailerWrap" class="hidden rounded-xl overflow-hidden" style="aspect-ratio:16/9;border:1px solid var(--border)">
+    <div class="ticket-modal max-w-lg w-full modal-animate custom-scrollbar">
+        <div id="modalHead" class="tm-head">
+            <div class="tm-marquee">&#9733; Now Showing &#9733;</div>
+            <h2 id="modalTitle" class="modal-verdict">RESULT</h2>
+        </div>
+        <div class="tm-body">
+            <div class="tm-feature">
+                <img id="modalPoster" class="hidden tm-poster" alt="">
+                <div class="tm-info">
+                    <p class="section-label">The Movie Was</p>
+                    <p id="targetMovieTitle" class="tm-title"></p>
+                    <div id="targetMovieMeta" class="tm-meta"></div>
+                </div>
+            </div>
+            <div id="modalTrailerWrap" class="hidden tm-trailer">
                 <iframe id="modalTrailer" class="w-full h-full" src="" title="Trailer"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
-            <img id="modalPoster" class="hidden mx-auto rounded-xl" style="max-height:280px;border:1px solid var(--border)" alt="">
-            <div id="targetMovieMeta" class="p-4 rounded-xl text-sm font-bold leading-relaxed"
-                style="background:var(--surface);border:1px solid var(--border);color:var(--text-secondary)"></div>
-            <div id="modalEmojis" class="emoji-box text-3xl pt-1 justify-center"></div>
-            <p id="modalGuessCount" class="text-sm font-black uppercase tracking-widest" style="color:var(--text-muted)"></p>
+            <div id="modalEmojis" class="emoji-box tm-emojis"></div>
         </div>
-        <div class="flex flex-col gap-3">
+        <div class="tm-perf" aria-hidden="true"></div>
+        <div class="tm-foot">
+            <div class="tm-stubline">
+                <span id="modalStub">Admit One</span>
+                <span id="modalGuessCount"></span>
+            </div>
             <button id="shareBtn" onclick="shareResult()">📋 Share Result</button>
-            <button onclick="nextLevel()" class="btn-primary w-full py-4 text-lg">Next Movie</button>
+            <button onclick="nextLevel()" class="btn-primary w-full py-4 text-lg">Next Movie &#9654;</button>
             <button onclick="showDifficultySelect()" class="btn-secondary w-full py-3 text-sm uppercase tracking-widest">Change Difficulty</button>
         </div>
     </div>
@@ -817,9 +1177,54 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
             const isNew = animateNew && i >= _lastEmojiCount;
             const popCls = isNew ? ' emoji-pop' : '';
             const inner = n ? `${e}<span class="emoji-tip">${n}</span>` : e;
-            return `<span class="emoji-wrap${popCls}" style="${isNew ? `animation-delay:${(i - _lastEmojiCount) * 80}ms` : ''}">${inner}</span>`;
+            const a11y = n ? ` tabindex="0" role="button" aria-label="${n}"` : '';
+            return `<span class="emoji-wrap${popCls}"${a11y} style="${isNew ? `animation-delay:${(i - _lastEmojiCount) * 80}ms` : ''}">${inner}</span>`;
         }).join('');
     }
+
+    // ── Poster reveal (blurred poster behind the emoji board) ──
+    function updatePosterReveal(final = false) {
+        const el = document.getElementById('posterReveal');
+        const cap = document.getElementById('posterCaption');
+        if (!el) return;
+        const url = targetMovie && targetMovie.PosterURL;
+        if (!url) {
+            el.style.backgroundImage = 'none';
+            el.dataset.src = '';
+            el.style.setProperty('--poster-opacity', 0);
+            if (cap) cap.style.display = 'none';
+            return;
+        }
+        if (cap) cap.style.display = final ? 'none' : '';
+        const used = MAX_GUESSES - guessesLeft;
+        const t = Math.min(Math.max(used / (MAX_GUESSES - 1), 0), 1);
+        const blur = final ? 0 : 38 - t * 24;          // 38px at the start → 14px on the last guess
+        const opacity = final ? 0.6 : 0.3 + t * 0.25;
+        if (el.dataset.src !== url) {
+            // New movie: swap instantly (no sharp flash of the new poster)
+            el.classList.add('no-anim');
+            el.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
+            el.dataset.src = url;
+            el.style.setProperty('--poster-blur', blur + 'px');
+            el.style.setProperty('--poster-opacity', opacity);
+            void el.offsetWidth;
+            el.classList.remove('no-anim');
+            return;
+        }
+        el.style.setProperty('--poster-blur', blur + 'px');
+        el.style.setProperty('--poster-opacity', opacity);
+    }
+
+    // ── Tap / click to show emoji names (phones have no hover) ──
+    document.addEventListener('click', e => {
+        const w = e.target.closest ? e.target.closest('.emoji-wrap') : null;
+        document.querySelectorAll('.emoji-wrap.active').forEach(el => { if (el !== w) el.classList.remove('active'); });
+        if (w && w.querySelector('.emoji-tip')) {
+            w.classList.toggle('active');
+            clearTimeout(w._tipTimer);
+            if (w.classList.contains('active')) w._tipTimer = setTimeout(() => w.classList.remove('active'), 2600);
+        }
+    });
 
     // ── Toast ──
     function showToast(msg, type = 'error', duration = 2900) {
@@ -995,6 +1400,7 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
         restoreHintDisplay();
 
         if (session.gameOver) {
+            updateUI();
             const won = guessedTitles.size > 0 &&
                 normalizeString([...guessedTitles].at(-1)) === normalizeString(targetMovie.Title);
             endGame(won, true);
@@ -1075,6 +1481,7 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
         const visible = currentEmojis.slice(0, visibleCount);
         document.getElementById('emojiDisplay').innerHTML = makeEmojiHtml(visible, true);
         _lastEmojiCount = visibleCount;
+        updatePosterReveal(document.getElementById('movieInput').disabled);
 
         // Progress bar colour: green → yellow → red as guesses run out
         const fill = document.getElementById('progressFill');
@@ -1362,7 +1769,7 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
     function shareResult() {
         const won = guessedTitles.size > 0 &&
             normalizeString([...guessedTitles].at(-1)) === normalizeString(targetMovie.Title);
-        const guessCount = MAX_GUESSES - guessesLeft;
+        const guessCount = MAX_GUESSES - guessesLeft + (won ? 1 : 0);
         const tG = (targetMovie.Genres||'').split(',').map(g=>g.trim().toLowerCase());
         const tC = (targetMovie.Country||'').split(',').map(c=>c.trim().toLowerCase());
 
@@ -1489,11 +1896,11 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
         });
 
         const row = document.createElement('div');
-        row.className = 'w-full';
-        const numDiv = document.createElement('div');
-        numDiv.className = 'guess-num';
-        numDiv.textContent = '#' + guessNum;
-        row.appendChild(numDiv);
+        row.className = 'ticket' + (isCorrect ? ' ticket-win' : '');
+        const stub = document.createElement('div');
+        stub.className = 'ticket-stub';
+        stub.innerHTML = `<span class="stub-inner"><span class="stub-admit">Admit One</span><span class="stub-num">#${guessNum}</span></span>`;
+        row.appendChild(stub);
         row.appendChild(grid);
         document.getElementById('guessHistory').prepend(row);
         return row;
@@ -1519,9 +1926,11 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
             if (card) card.classList.toggle('streak-hot', v >= 3);
         }
         document.getElementById('modalTitle').textContent = won ? "CRITIC'S CHOICE" : 'BOX OFFICE BOMB';
-        document.getElementById('modalTitle').className   = won
-            ? 'text-5xl font-black italic tracking-tighter text-green-400'
-            : 'text-5xl font-black italic tracking-tighter text-red-400';
+        document.getElementById('modalHead').classList.toggle('verdict-lose', !won);
+        updatePosterReveal(true);
+        const stubDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+        document.getElementById('modalStub').textContent =
+            `Admit One · ${currentDifficulty.replace(' Mode', '')} · ${stubDate}`;
         document.getElementById('targetMovieTitle').textContent = targetMovie.Title;
 
         // Trailer
@@ -1553,9 +1962,9 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
         ].filter(Boolean).join(' · ');
         document.getElementById('targetMovieMeta').textContent = meta;
         document.getElementById('modalEmojis').innerHTML = makeEmojiHtml(currentEmojis);
-        const guessCount = MAX_GUESSES - guessesLeft;
+        const guessCount = MAX_GUESSES - guessesLeft + (won ? 1 : 0);
         document.getElementById('modalGuessCount').textContent =
-            won ? `Solved in ${guessCount} guess${guessCount===1?'':'es'}` : `Better luck next time · ${guessCount}/${MAX_GUESSES} guesses`;
+            won ? `Solved in ${guessCount} guess${guessCount===1?'':'es'}` : `${guessCount}/${MAX_GUESSES} guesses`;
         const delay = skipSave ? 0 : 700;
         setTimeout(() => document.getElementById('gameOverModal').classList.remove('hidden'), delay);
     }

@@ -1154,7 +1154,19 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
     const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
 
     const cleanTitle      = s => s ? s.trim() : '';
-    const normalizeString = s => s ? s.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+    // Accent- and punctuation-insensitive matching: "Amelie" finds "Amélie", "8 1/2" finds "8½",
+    // "Copculer Krali" finds "Çöpçüler Kralı", "&" and "and" are treated the same.
+    const SPECIAL_LETTERS = { 'ß':'ss', 'æ':'ae', 'œ':'oe', 'ø':'o', 'đ':'d', 'ð':'d', 'ł':'l', 'þ':'th', 'ı':'i', 'ħ':'h' };
+    const normalizeString = s => s ? s
+        .normalize('NFKD')                       // é → e + ◌́ , ½ → 1⁄2
+        .replace(/\p{M}/gu, '')                 // drop the accent marks
+        .toLowerCase()
+        .replace(/[ßæœøđðłþıħ]/g, c => SPECIAL_LETTERS[c])
+        .replace(/&/g, 'and')
+        .replace(/[^\p{L}\p{N}]/gu, '')         // drop spaces/punctuation, keep letters in any script
+        : '';
+    // Old rule, only used to read guesses saved by the previous version
+    const legacyNormalize = s => s ? s.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
 
     // ── Trailer helper ──
     function youtubeEmbedUrl(url) {
@@ -1375,7 +1387,12 @@ const EMOJI_NAMES = {"⌚": "Watch", "⌛": "Hourglass", "⌨": "Keyboard", "⏩
         currentEmojis     = Array.from(segmenter.segment(movie.Emojis), s => s.segment);
         guessesLeft       = session.guessesLeft;
         revealCount       = session.revealCount;
-        guessedTitles     = new Set(session.guessedTitles || []);
+        // Saved guesses may use the old normalisation (e.g. "amlie"), so map them to the new keys
+        guessedTitles     = new Set((session.guessedTitles || []).map(t => {
+            const m = movieDB.find(x => normalizeString(x.Title) === t) ||
+                      movieDB.find(x => legacyNormalize(x.Title) === t);
+            return m ? normalizeString(m.Title) : t;
+        }));
         foundGenres       = new Set(session.foundGenres || []);
         yearBounds        = session.yearBounds || { min: null, max: null };
         hintVibeUsed      = session.hintVibeUsed;
